@@ -1,3 +1,4 @@
 {
-  "_ghi_chu": "Khóa phải là chữ có trong danh sách (chạy: python tools/gen_audio.py --list). Ví dụ: \"oi\": \"ôi\""
+  "_ghi_chu": "Khóa phải là chữ có trong danh sách (python tools/gen_audio.py --list). Ví dụ: \"oi\": \"ôi\"",
+  "y": "i dài"
 }

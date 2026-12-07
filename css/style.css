@@ -79,3 +79,13 @@ h3{margin:14px 0 8px}
 .tone{border:0;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;margin:0}
 .tone .ts{font-size:56px;font-weight:800}.tone .te{font-size:44px;font-weight:800}.tone b{font-size:24px}
 .t0b .ts,.t0b .te{color:#ff8a00}.t1b .ts,.t1b .te{color:#e63946}.t2b .ts,.t2b .te{color:#3a86ff}.t3b .ts,.t3b .te{color:#8338ec}.t4b .ts,.t4b .te{color:#2ec4b6}.t5b .ts,.t5b .te{color:#444}
+
+/* ---- khung cố định: thanh tiêu đề đứng yên, chỉ nội dung cuộn ---- */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding:0;background:linear-gradient(#bde9ff,#fff6d6 60%,#d8f5c8) no-repeat fixed}
+header{flex:none;position:relative;top:auto;padding-top:calc(10px + env(safe-area-inset-top))}
+main#scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;max-width:none;margin:0;padding:0;-webkit-overflow-scrolling:touch}
+#app{max-width:1180px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+.chips.stick{position:sticky;top:0;z-index:4;margin:-14px -14px 12px;padding:10px 14px;background:#bde9ffee;backdrop-filter:blur(4px);box-shadow:0 4px 8px #0001}
+.split .side{top:84px}
+@media(max-width:820px){.split .side{top:auto}}

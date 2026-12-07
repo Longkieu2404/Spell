@@ -31,7 +31,7 @@ const snd=on=>(X.sound&&X.sound[on])||on;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
 function confetti(){const e=['⭐','🎉','🌟','🎈','✨','🍭'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fly';s.textContent=rnd(e);s.style.left=Math.random()*95+'vw';s.style.top=60+Math.random()*30+'vh';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const all=()=>D.cons.flatMap(c=>c.rows.flatMap(r=>r.t.map((s,i)=>r.has[i]?{s,on:c.on,v:r.v,b:r.b,i}:null).filter(Boolean)));
-function setTitle(t){$('#title').textContent=t}
+function setTitle(t){if($('#title').textContent!==t)$('#scroll').scrollTop=0;$('#title').textContent=t}
 // ---- màn hình ----
 function home(){
   setTitle('Bé Tập Đánh Vần');const n=Object.keys(S.learned).length;
@@ -58,7 +58,7 @@ function alpha(tab='l',i){
   }else{
     body=`<div class="grid tg">${X.tones.map((t,k)=>`<button class="card tone t${k}b" data-a="say" data-t="${t.ex}"><div class="ts">${t.s}</div><b>${t.n}</b><div class="te">${t.ex}</div><small>${t.h}</small></button>`).join('')}</div>`;
   }
-  app.innerHTML=`<div class="chips">${tabs}</div>${body}`;
+  app.innerHTML=`<div class="chips stick">${tabs}</div>${body}`;
   if(i!=null&&tab==='l') say([s.n,s.w],.7);
 }
 function learn_(){
@@ -101,12 +101,17 @@ function drawBuild(){
   <div class="opts">${g.vs.map(o=>`<button class="opt ${g.pickV===o?'on':''}" style="background:var(--p)" data-a="pv" data-x="${o}">${o}</button>`).join('')}</div></div>`;
 }
 const prog=n=>`<div class="progress">${[0,1,2,3,4].map(i=>`<span class="dot ${i<n?'d':''}"></span>`).join('')}</div>`;
+// đọc xong hẳn (tối thiểu 2,5 giây) rồi nghỉ thêm 1 giây mới sang câu mới; bấm Home thì hủy
+function afterSpeech(parts,stillHere,next){
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  Promise.race([Promise.all([say(parts,.7),wait(2500)]),wait(12000)]).then(()=>wait(1000)).then(()=>{if(stillHere()) next()});
+}
 function checkBuild(){
-  const g=G;if(!g.pickO||!g.pickV) return;
+  const g=G;if(g.locked||!g.pickO||!g.pickV) return;
   if(g.pickO===g.t.on&&g.pickV===g.t.v){
-    $('#so').classList.add('ok');say([snd(g.t.on),g.t.v,g.t.s],.7);confetti();addStar();learn(g.t.s);
+    g.locked=true;$('#so').classList.add('ok');confetti();addStar();learn(g.t.s);
     app.querySelector('.stage').innerHTML=`<span class="pop" style="color:var(--g)">${g.t.s}</span>`;
-    setTimeout(()=>g.n+1>=5?finish(g.ok+1):build(g.n+1,g.ok+1),1700);
+    afterSpeech([snd(g.t.on),g.t.v,g.t.s],()=>G===g&&$('#title').textContent==='Ghép vần',()=>g.n+1>=5?finish(g.ok+1):build(g.n+1,g.ok+1));
   }else{
     app.querySelector('.stage').classList.add('shake');say('Chưa đúng, bé thử lại nhé');
     setTimeout(()=>{g.pickO=g.pickV=null;drawBuild()},700);
@@ -127,8 +132,8 @@ function listen(n=0,ok=0,mode='syl'){
   setTimeout(()=>say(t.say,.8),300);
 }
 function answer(el){
-  const x=el.dataset.x;
-  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);say(Array.isArray(L.t.say)?L.t.say[0]:x,.8);setTimeout(()=>L.n+1>=5?finish(L.ok+1):listen(L.n+1,L.ok+1,L.mode),1500)}
+  if(L.locked) return;const x=el.dataset.x;
+  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);const q=L;q.locked=true;afterSpeech(q.t.say,()=>L===q&&['Nghe & chọn','Tìm chữ cái'].includes($('#title').textContent),()=>q.n+1>=5?finish(q.ok+1):listen(q.n+1,q.ok+1,q.mode))}
   else{el.classList.add('bad','shake');say('Thử lại nhé')}
 }
 // ---- Các vần ----
@@ -143,8 +148,8 @@ function rhyme(r){
 // ---- sự kiện ----
 const act={
   home,learn:learn_,lesson:e=>lesson(e.dataset.on),syl:showSyl,build:()=>build(),again:()=>say(G.t.s),
-  po:e=>{G.pickO=e.dataset.x;say(snd(G.pickO));drawBuild();checkBuild()},pv:e=>{G.pickV=e.dataset.x;say(G.pickV);drawBuild();checkBuild()},
-  alpha:()=>alpha(),tab:e=>alpha(e.dataset.t),al:e=>alpha('l',+e.dataset.i),findl:()=>listen(0,0,'letter'),listen:()=>listen(),again2:()=>say(L.t.say,.8),ans:answer,rhyme:()=>rhyme(),rh:e=>rhyme(e.dataset.r),say:e=>say(e.dataset.t,.75),
+  po:e=>{if(G.locked)return;G.pickO=e.dataset.x;say(snd(G.pickO));drawBuild();checkBuild()},pv:e=>{if(G.locked)return;G.pickV=e.dataset.x;say(G.pickV);drawBuild();checkBuild()},
+  alpha:()=>alpha(),tab:e=>{alpha(e.dataset.t);$('#scroll').scrollTop=0},al:e=>alpha('l',+e.dataset.i),findl:()=>listen(0,0,'letter'),listen:()=>listen(),again2:()=>say(L.t.say,.8),ans:answer,rhyme:()=>rhyme(),rh:e=>rhyme(e.dataset.r),say:e=>say(e.dataset.t,.75),
   login:async()=>{try{await Sync.login(S,m=>{S=m;localStorage.setItem('vanState',JSON.stringify(S));stars();home()});toast('Đã đồng bộ ✔')}catch(e){toast('Không đăng nhập được')}},
   logout:async()=>{await Sync.logout();home()},
   reset:()=>{if(confirm('Xóa toàn bộ số sao và tiến độ?')){S={stars:0,learned:{}};save();home()}}
