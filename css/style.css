@@ -107,3 +107,8 @@ main#scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px
   .tile:hover img{scale:1.12}
   th:hover{scale:1.15}
 }
+
+.gap{display:inline-block;width:.2em}
+.reveal{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;background:#fff3c4;border-radius:28px;padding:10px 28px}
+.reveal .rl{font-size:clamp(48px,10vw,80px);font-weight:800;color:var(--g)}
+.reveal .re{font-size:clamp(54px,10vw,84px);line-height:1}.reveal .rw{font-size:clamp(30px,6vw,46px);font-weight:800}
