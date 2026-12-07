@@ -13,7 +13,7 @@ const addStar=(n=1)=>{S.stars+=n;save()};
 const learn=s=>{S.learned[s]=(S.learned[s]||0)+1;save()};
 // ---- âm thanh: ưu tiên file mp3 (audio/index.json), dự phòng giọng của thiết bị ----
 let AUDIO={},cur=null,tok=0;const blobs={},nk=t=>t.normalize('NFC').toLowerCase().trim();
-fetch('audio/index.json').then(r=>r.ok?r.json():{}).then(j=>AUDIO=j).catch(()=>{});
+fetch('audio/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>AUDIO=j).catch(()=>{});
 let voice=null;
 const pick=()=>{voice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null};
 if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=pick}

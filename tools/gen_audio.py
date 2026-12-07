@@ -49,7 +49,9 @@ def phrases():
     ov = os.path.join(ROOT, 'tools', 'pronounce.json')   # sửa tay cách đọc: {"ac": "ác"}
     if os.path.exists(ov):
         for k, v in json.load(open(ov, encoding='utf-8')).items():
-            if not k.startswith('_') and key(k) in spoken: spoken[key(k)] = v
+            if k.startswith('_'): continue
+            if key(k) in spoken: spoken[key(k)] = v
+            else: print(f'!!! CẢNH BÁO: "{k}" không có trong danh sách nên BỊ BỎ QUA. Chạy: python tools/gen_audio.py --list để xem các chữ hợp lệ.')
     return spoken
 
 def synth(text, a, session):
@@ -73,11 +75,14 @@ def main():
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--list', action='store_true', help='ghi danh sách mọi cụm từ vào tools/danh_sach_cum_tu.txt')
     ap.add_argument('--show', default='', help='xem chữ sẽ được đọc, ví dụ: --show ac,at,an')
     ap.add_argument('--clean', action='store_true', help='xóa file mp3 không còn được dùng')
     a = ap.parse_args()
     P = phrases()
     print(f'{len(P)} cụm từ, {sum(len(v) for v in P.values())} ký tự')
+    if a.list:
+        open(os.path.join(ROOT,'tools','danh_sach_cum_tu.txt'),'w',encoding='utf-8').write('\n'.join(f'{k} -> {v}' for k,v in P.items())); print('Đã ghi tools/danh_sach_cum_tu.txt'); return
     if a.show:
         for k in a.show.split(','): print(f'  {k} -> đọc là: {P.get(key(k), "(không có trong danh sách)")}')
     if a.dry_run or a.show and not a.limit and not os.environ.get('GOOGLE_TTS_API_KEY'): return
