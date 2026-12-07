@@ -1,5 +1,5 @@
 import {Sync} from './firebase-sync.js';
-const D=window.DATA, $=s=>document.querySelector(s), app=$('#app');
+const X=window.EXTRA,D=window.DATA, $=s=>document.querySelector(s), app=$('#app');
 const COL=['#ff8a00','#2ec4b6','#3a86ff','#ff5d8f','#8338ec','#e63946','#06a77d'];
 const TN=['ngang','sắc','huyền','hỏi','ngã','nặng'];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -11,22 +11,28 @@ const save=()=>{S.updated=Date.now();localStorage.setItem('vanState',JSON.string
 const stars=()=>{$('#stars').textContent='⭐ '+S.stars};
 const addStar=(n=1)=>{S.stars+=n;save()};
 const learn=s=>{S.learned[s]=(S.learned[s]||0)+1;save()};
-// ---- giọng đọc ----
+// ---- âm thanh: ưu tiên file mp3 (audio/index.json), dự phòng giọng của thiết bị ----
+let AUDIO={},cur=null,tok=0;const blobs={},nk=t=>t.normalize('NFC').toLowerCase().trim();
+fetch('audio/index.json').then(r=>r.ok?r.json():{}).then(j=>AUDIO=j).catch(()=>{});
 let voice=null;
 const pick=()=>{voice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null};
 if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=pick}
-function say(t,rate=.7){
-  if(!('speechSynthesis' in window)) return toast('Máy chưa hỗ trợ đọc tiếng');
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
-  u.lang='vi-VN';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.15;speechSynthesis.speak(u);
-  if(!voice) toast('Nếu không nghe tiếng, hãy cài giọng Tiếng Việt cho thiết bị');
+async function clip(t){const f=AUDIO[nk(t)];if(!f) return null;
+  if(!blobs[f]){try{const r=await fetch('audio/'+f);if(!r.ok) return null;blobs[f]=URL.createObjectURL(await r.blob())}catch(e){return null}}return blobs[f]}
+const play=u=>new Promise(res=>{cur=new Audio(u);cur.onended=cur.onerror=()=>res();cur.play().catch(()=>res())});
+const tts=(t,rate)=>new Promise(res=>{
+  if(!('speechSynthesis' in window)){toast('Máy chưa hỗ trợ đọc tiếng');return res()}
+  const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.15;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)});
+async function say(t,rate=.7){
+  const my=++tok;if(cur)cur.pause();if('speechSynthesis' in window)speechSynthesis.cancel();
+  for(const p of (Array.isArray(t)?t:[t])){if(my!==tok) return;const u=await clip(p);if(my!==tok) return;if(u) await play(u);else await tts(p,rate)}
 }
+const snd=on=>(X.sound&&X.sound[on])||on;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
 function confetti(){const e=['⭐','🎉','🌟','🎈','✨','🍭'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fly';s.textContent=rnd(e);s.style.left=Math.random()*95+'vw';s.style.top=60+Math.random()*30+'vh';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const all=()=>D.cons.flatMap(c=>c.rows.flatMap(r=>r.t.map((s,i)=>r.has[i]?{s,on:c.on,v:r.v,b:r.b,i}:null).filter(Boolean)));
 function setTitle(t){$('#title').textContent=t}
 // ---- màn hình ----
-const X=window.EXTRA;
 function home(){
   setTitle('Bé Tập Đánh Vần');const n=Object.keys(S.learned).length;
   const M=[['c1','alpha','<span class="em">Aa</span>','Bảng chữ cái'],['c2','learn','<img src="img/b.webp" alt="">','Học vần'],['c3','build','<img src="img/house.webp" alt="">','Ghép vần'],['c4','listen','<img src="img/t.webp" alt="">','Nghe &amp; chọn'],['c5','findl','<span class="em">🔎</span>','Tìm chữ cái'],['c6','rhyme','<img src="img/gau.webp" alt="">','Các vần']];
@@ -53,7 +59,7 @@ function alpha(tab='l',i){
     body=`<div class="grid tg">${X.tones.map((t,k)=>`<button class="card tone t${k}b" data-a="say" data-t="${t.ex}"><div class="ts">${t.s}</div><b>${t.n}</b><div class="te">${t.ex}</div><small>${t.h}</small></button>`).join('')}</div>`;
   }
   app.innerHTML=`<div class="chips">${tabs}</div>${body}`;
-  if(i!=null&&tab==='l') say(`${s.n}. ${s.w}`,.7);
+  if(i!=null&&tab==='l') say([s.n,s.w],.7);
 }
 function learn_(){
   setTitle('Chọn chữ cái');
@@ -72,7 +78,7 @@ function lesson(on){
 function showSyl(el){
   const {on,v,s,k}=el.dataset;
   $('#stage').innerHTML=`<span>${on}</span>+<span>${v}</span>=<span class="pop" style="color:${['#ff8a00','#e63946','#3a86ff','#8338ec','#2ec4b6','#444'][k]}">${s}</span>`;
-  say(+k?s:`${on} ${v} ${s}`,.6);setTimeout(()=>say(s,.75),+k?0:1900);learn(s);
+  say(+k?s:[snd(on),v,s],.7);learn(s);
 }
 // ---- Ghép vần ----
 let G=null;
@@ -98,7 +104,7 @@ const prog=n=>`<div class="progress">${[0,1,2,3,4].map(i=>`<span class="dot ${i<
 function checkBuild(){
   const g=G;if(!g.pickO||!g.pickV) return;
   if(g.pickO===g.t.on&&g.pickV===g.t.v){
-    $('#so').classList.add('ok');say(`${g.t.on} ${g.t.v} ${g.t.s}`,.65);confetti();addStar();learn(g.t.s);
+    $('#so').classList.add('ok');say([snd(g.t.on),g.t.v,g.t.s],.7);confetti();addStar();learn(g.t.s);
     app.querySelector('.stage').innerHTML=`<span class="pop" style="color:var(--g)">${g.t.s}</span>`;
     setTimeout(()=>g.n+1>=5?finish(g.ok+1):build(g.n+1,g.ok+1),1700);
   }else{
@@ -113,7 +119,7 @@ function finish(ok){setTitle('Hoan hô!');confetti();
 let L=null;
 function listen(n=0,ok=0,mode='syl'){
   setTitle(mode==='letter'?'Tìm chữ cái':'Nghe & chọn');let t,opts;
-  if(mode==='letter'){const A=[...X.letters,...X.digraphs];const c=rnd(A);t={key:c.l,say:c.n+'. '+c.w};opts=shuf([c,...shuf(A.filter(x=>x!==c)).slice(0,3)]).map(x=>({k:x.l,s:x.u+x.l}))}
+  if(mode==='letter'){const A=[...X.letters,...X.digraphs];const c=rnd(A);t={key:c.l,say:[c.n,c.w]};opts=shuf([c,...shuf(A.filter(x=>x!==c)).slice(0,3)]).map(x=>({k:x.l,s:x.u+x.l}))}
   else{const A=all(),c=rnd(A);t={key:c.s,say:c.s};opts=shuf([c,...shuf(A.filter(x=>x.s!==c.s&&(x.on===c.on||x.v===c.v))).slice(0,3)]).map(x=>({k:x.s,s:x.s}))}
   L={t,n,ok,mode};
   app.innerHTML=`<div class="card center">${prog(n)}<p style="font-size:22px;margin:0">${mode==='letter'?'Bé nghe và tìm chữ cái nhé!':'Bé nghe và chọn tiếng đúng nhé!'}</p>
@@ -122,7 +128,7 @@ function listen(n=0,ok=0,mode='syl'){
 }
 function answer(el){
   const x=el.dataset.x;
-  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);say(x,.8);setTimeout(()=>L.n+1>=5?finish(L.ok+1):listen(L.n+1,L.ok+1,L.mode),1500)}
+  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);say(Array.isArray(L.t.say)?L.t.say[0]:x,.8);setTimeout(()=>L.n+1>=5?finish(L.ok+1):listen(L.n+1,L.ok+1,L.mode),1500)}
   else{el.classList.add('bad','shake');say('Thử lại nhé')}
 }
 // ---- Các vần ----
@@ -137,7 +143,7 @@ function rhyme(r){
 // ---- sự kiện ----
 const act={
   home,learn:learn_,lesson:e=>lesson(e.dataset.on),syl:showSyl,build:()=>build(),again:()=>say(G.t.s),
-  po:e=>{G.pickO=e.dataset.x;say(G.pickO);drawBuild();checkBuild()},pv:e=>{G.pickV=e.dataset.x;say(G.pickV);drawBuild();checkBuild()},
+  po:e=>{G.pickO=e.dataset.x;say(snd(G.pickO));drawBuild();checkBuild()},pv:e=>{G.pickV=e.dataset.x;say(G.pickV);drawBuild();checkBuild()},
   alpha:()=>alpha(),tab:e=>alpha(e.dataset.t),al:e=>alpha('l',+e.dataset.i),findl:()=>listen(0,0,'letter'),listen:()=>listen(),again2:()=>say(L.t.say,.8),ans:answer,rhyme:()=>rhyme(),rh:e=>rhyme(e.dataset.r),say:e=>say(e.dataset.t,.75),
   login:async()=>{try{await Sync.login(S,m=>{S=m;localStorage.setItem('vanState',JSON.stringify(S));stars();home()});toast('Đã đồng bộ ✔')}catch(e){toast('Không đăng nhập được')}},
   logout:async()=>{await Sync.logout();home()},

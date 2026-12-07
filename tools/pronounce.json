@@ -1,0 +1,3 @@
+{
+  "_ghi_chu": "Sửa cách đọc nếu nghe chưa chuẩn: khóa là chữ trong ứng dụng, giá trị là chữ đưa cho giọng đọc. Ví dụ: \"ac\": \"ác\". Sau đó chạy lại gen_audio.py (thêm --clean để dọn file cũ)."
+}

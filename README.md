@@ -46,3 +46,24 @@ Hoặc dùng workflow `firebase-hosting.yml` (thêm secret `FIREBASE_SERVICE_ACC
 - Nếu muốn giọng đọc chuẩn hơn, có thể thay hàm `say()` trong `js/app.js` bằng file âm thanh thu sẵn.
 - Khi sửa file, đổi `van-v1` trong `sw.js` để thiết bị cập nhật bản mới.
 - Danh sách từ trong mục **Các vần** được đọc từ các trang ảnh quét bằng OCR rồi lọc theo quy tắc chính tả, nên có thể còn vài từ chưa chuẩn; sửa trực tiếp trong `js/data.js`.
+
+## Âm thanh AI (Google Cloud Text-to-Speech)
+Ứng dụng ưu tiên phát file mp3 trong `audio/` (tra theo `audio/index.json`); chưa có file thì dùng giọng đọc của thiết bị.
+Trước tiên: trong Google Cloud Console bật **Cloud Text-to-Speech API**, bật thanh toán, tạo API key và giới hạn khóa chỉ dùng cho API này. Không ghi khóa vào file, không đưa lên GitHub.
+
+**Cách 1 – Windows, bấm đúp:** chạy `tools/tao_am_thanh.bat`, dán khóa (được ẩn khi gõ), tạo thử 20 file để nghe rồi tạo toàn bộ (~2.465 file).
+
+**Cách 2 – dòng lệnh:**
+```powershell
+pip install requests
+$env:GOOGLE_TTS_API_KEY="khóa-của-bạn"      # macOS/Linux: export GOOGLE_TTS_API_KEY="khóa-của-bạn"
+python tools/gen_audio.py --show ac,at,an    # xem chữ sẽ được đọc
+python tools/gen_audio.py --limit 20         # tạo thử
+python tools/gen_audio.py                    # tạo toàn bộ, chạy lại sẽ bỏ qua file đã có
+```
+**Cách 3 – ngay trên GitHub:** thêm secret `GOOGLE_TTS_API_KEY`, vào Actions → "Generate audio" → Run workflow. File mp3 được commit và trang tự cập nhật.
+
+Sau cách 1 hoặc 2, commit thư mục `audio/` rồi push.
+
+**Tùy chọn:** `--voice vi-VN-Wavenet-A` (Neural2-D, Wavenet-B/C/D…), `--rate 0.7`, `--pitch 2`, `--clean` (xóa file không còn dùng).
+**Cách đọc các vần:** vần kết thúc bằng c, ch, p, t (ac, ach, ap, at…) tự động được đọc có dấu sắc (ác, ách, áp, át) để giọng AI không đánh vần từng chữ. Nếu còn vần nào đọc chưa chuẩn, sửa trong `tools/pronounce.json` (ví dụ `"oi": "ôi"`) rồi chạy lại.

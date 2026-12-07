@@ -1,0 +1,27 @@
+# Tạo âm thanh ngay trên GitHub (không cần chạy trên máy).
+# Cần: Settings > Secrets and variables > Actions > New repository secret: GOOGLE_TTS_API_KEY
+# Chạy: tab Actions > "Generate audio" > Run workflow
+name: Generate audio
+on:
+  workflow_dispatch:
+    inputs:
+      voice: {description: "Giọng đọc", default: "vi-VN-Neural2-A"}
+      rate: {description: "Tốc độ (0.25-4.0)", default: "0.8"}
+permissions: {contents: write, actions: write}
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - run: python tools/gen_audio.py --voice "${{ inputs.voice }}" --rate "${{ inputs.rate }}" --clean
+        env: {GOOGLE_TTS_API_KEY: "${{ secrets.GOOGLE_TTS_API_KEY }}"}
+      - name: Commit và triển khai
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add audio
+          git diff --cached --quiet || (git commit -m "Cập nhật âm thanh" && git push)
+          gh workflow run pages.yml
