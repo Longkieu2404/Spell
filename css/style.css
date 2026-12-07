@@ -89,3 +89,21 @@ main#scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;max-
 .chips.stick{position:sticky;top:0;z-index:4;margin:-14px -14px 12px;padding:10px 14px;background:#bde9ffee;backdrop-filter:blur(4px);box-shadow:0 4px 8px #0001}
 .split .side{top:84px}
 @media(max-width:820px){.split .side{top:auto}}
+
+/* ---- thanh tab cố định + mờ dần mép cuộn ---- */
+#subbar{flex:none;display:flex;justify-content:center;padding:10px 14px 0;position:relative;z-index:2}
+#subbar:empty{display:none}
+main#scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
+#app{padding-top:26px}
+.split .side{top:26px}
+@media(max-width:820px){.split .side{top:auto}}
+/* ---- phóng to khi rê chuột ---- */
+@media (hover:hover){
+  button,.vw,.stats div,.slot,.dot,.card,.hero img,.lesson-head img,.tile img,th,.stage span{transition:scale .18s ease,transform .1s,box-shadow .1s,background .15s !important}
+  button:hover,.vw:hover,.stats div:hover,.slot:hover,.dot:hover,.lesson-head img:hover,.stage span:hover{scale:1.1}
+  .big:hover{scale:1.05}
+  .card:hover{scale:1.015}
+  .hero img.scene:hover{scale:1.04}
+  .tile:hover img{scale:1.12}
+  th:hover{scale:1.15}
+}

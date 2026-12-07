@@ -31,7 +31,7 @@ const snd=on=>(X.sound&&X.sound[on])||on;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
 function confetti(){const e=['⭐','🎉','🌟','🎈','✨','🍭'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fly';s.textContent=rnd(e);s.style.left=Math.random()*95+'vw';s.style.top=60+Math.random()*30+'vh';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const all=()=>D.cons.flatMap(c=>c.rows.flatMap(r=>r.t.map((s,i)=>r.has[i]?{s,on:c.on,v:r.v,b:r.b,i}:null).filter(Boolean)));
-function setTitle(t){if($('#title').textContent!==t)$('#scroll').scrollTop=0;$('#title').textContent=t}
+function setTitle(t){if($('#title').textContent!==t)$('#scroll').scrollTop=0;$('#title').textContent=t;$('#subbar').innerHTML=''}
 // ---- màn hình ----
 function home(){
   setTitle('Bé Tập Đánh Vần');const n=Object.keys(S.learned).length;
@@ -58,7 +58,7 @@ function alpha(tab='l',i){
   }else{
     body=`<div class="grid tg">${X.tones.map((t,k)=>`<button class="card tone t${k}b" data-a="say" data-t="${t.ex}"><div class="ts">${t.s}</div><b>${t.n}</b><div class="te">${t.ex}</div><small>${t.h}</small></button>`).join('')}</div>`;
   }
-  app.innerHTML=`<div class="chips stick">${tabs}</div>${body}`;
+  $('#subbar').innerHTML=`<div class="chips" style="margin:0">${tabs}</div>`;app.innerHTML=body;
   if(i!=null&&tab==='l') say([s.n,s.w],.7);
 }
 function learn_(){
