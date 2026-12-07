@@ -26,20 +26,34 @@ function confetti(){const e=['⭐','🎉','🌟','🎈','✨','🍭'];for(let i=
 const all=()=>D.cons.flatMap(c=>c.rows.flatMap(r=>r.t.map((s,i)=>r.has[i]?{s,on:c.on,v:r.v,b:r.b,i}:null).filter(Boolean)));
 function setTitle(t){$('#title').textContent=t}
 // ---- màn hình ----
+const X=window.EXTRA;
 function home(){
-  setTitle('Bé Tập Đánh Vần');
-  app.innerHTML=`<div class="hero bounce"><img class="scene" src="img/scene0.webp" alt="">
-  <p style="font-size:22px;margin:4px">Chào bé! Mình cùng học vần nhé 🎶</p></div>
-  <div class="menu">
-   <button class="big c1" data-a="learn"><img src="img/b.webp" alt=""><span>Học vần</span></button>
-   <button class="big c2" data-a="build"><img src="img/house.webp" alt=""><span>Ghép vần</span></button>
-   <button class="big c3" data-a="listen"><img src="img/t.webp" alt=""><span>Nghe &amp; chọn</span></button>
-   <button class="big c4" data-a="rhyme"><img src="img/gau.webp" alt=""><span>Các vần</span></button>
-  </div>
-  <div class="parent">${Sync.enabled?`<button class="link" data-a="login">${Sync.user?'☁️ Đã đồng bộ: '+(Sync.user.displayName||'Phụ huynh'):'☁️ Đăng nhập để đồng bộ'}</button>`:''}
-   ${Sync.user?'<button class="link" data-a="logout">Đăng xuất</button>':''}
-   <button class="link" data-a="reset">Xóa tiến độ</button></div>
-  <p class="center mini">Số tiếng đã luyện: ${Object.keys(S.learned).length}</p>`;
+  setTitle('Bé Tập Đánh Vần');const n=Object.keys(S.learned).length;
+  const M=[['c1','alpha','<span class="em">Aa</span>','Bảng chữ cái'],['c2','learn','<img src="img/b.webp" alt="">','Học vần'],['c3','build','<img src="img/house.webp" alt="">','Ghép vần'],['c4','listen','<img src="img/t.webp" alt="">','Nghe &amp; chọn'],['c5','findl','<span class="em">🔎</span>','Tìm chữ cái'],['c6','rhyme','<img src="img/gau.webp" alt="">','Các vần']];
+  app.innerHTML=`<div class="home"><section class="card hero bounce"><img class="scene" src="img/scene0.webp" alt="">
+   <h2>Chào bé! Mình cùng học vần nhé 🎶</h2>
+   <div class="stats"><div><b>⭐ ${S.stars}</b><span>Sao thưởng</span></div><div><b>🔤 ${n}</b><span>Tiếng đã luyện</span></div></div>
+   <div class="parent">${Sync.enabled?`<button class="link" data-a="login">${Sync.user?'☁️ Đã đồng bộ: '+(Sync.user.displayName||'Phụ huynh'):'☁️ Đăng nhập để đồng bộ'}</button>`:''}${Sync.user?'<button class="link" data-a="logout">Đăng xuất</button>':''}<button class="link" data-a="reset">Xóa tiến độ</button></div></section>
+   <section class="menu">${M.map(m=>`<button class="big ${m[0]}" data-a="${m[1]}">${m[2]}<span>${m[3]}</span></button>`).join('')}</section></div>`;
+}
+let AI=0;
+function alpha(tab='l',i){
+  setTitle('Bảng chữ cái');if(i!=null)AI=i;
+  const A=[...X.letters,...X.digraphs],s=A[AI];
+  const tabs=[['l','Chữ cái'],['v','Nguyên âm'],['t','Dấu thanh']].map(t=>`<button class="chip ${t[0]===tab?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('');
+  let body='';
+  if(tab==='l'){
+    const g=(arr,o)=>arr.map((x,k)=>`<button class="tile ltr ${o+k===AI?'sel':''}" style="--c:${COL[(o+k)%7]}" data-a="al" data-i="${o+k}"><b>${x.u.length>1?x.l:x.u+x.l}</b><span style="font-size:26px">${x.e}</span></button>`).join('');
+    body=`<div class="split"><aside class="card center side" style="--c:${COL[AI%7]}"><div class="bigL">${s.u} ${s.l}</div><div class="emo pop">${s.e}</div><div class="wd">${s.w}</div><div class="mini">Đọc là: “${s.n}”</div><button class="speak" data-a="al" data-i="${AI}">🔊 Nghe</button></aside>
+    <div><h3>29 chữ cái</h3><div class="grid">${g(X.letters,0)}</div><h3>Các chữ ghép</h3><div class="grid">${g(X.digraphs,29)}</div></div></div>`;
+  }else if(tab==='v'){
+    body=`<div class="card"><h3 class="center">10 nguyên âm có dấu thanh</h3><div class="scrollx"><table class="vt"><tr><th></th>${X.tones.map(t=>`<th>${t.n}</th>`).join('')}</tr>
+    ${X.v10.map((v,c)=>`<tr><th>${v}</th>${X.vt.map((r,k)=>`<td><button class="syl sm t${k}" data-a="say" data-t="${r[c]}">${r[c]}</button></td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  }else{
+    body=`<div class="grid tg">${X.tones.map((t,k)=>`<button class="card tone t${k}b" data-a="say" data-t="${t.ex}"><div class="ts">${t.s}</div><b>${t.n}</b><div class="te">${t.ex}</div><small>${t.h}</small></button>`).join('')}</div>`;
+  }
+  app.innerHTML=`<div class="chips">${tabs}</div>${body}`;
+  if(i!=null&&tab==='l') say(`${s.n}. ${s.w}`,.7);
 }
 function learn_(){
   setTitle('Chọn chữ cái');
@@ -48,12 +62,12 @@ function learn_(){
 function lesson(on){
   const i=D.cons.findIndex(c=>c.on===on),c=D.cons[i],col=COL[i%7];
   setTitle('Chữ '+on);
-  app.innerHTML=`<div class="card" style="--c:${col}"><div class="lesson-head bounce"><span class="on">${on}</span>${mascot(on)}</div>
+  app.innerHTML=`<div class="split"><aside class="card side" style="--c:${col}"><div class="lesson-head bounce"><span class="on">${on}</span>${mascot(on)}</div>
   <p class="center mini">Bấm vào chữ để nghe đọc • ${D.mascots[on]?D.mascots[on][1]:''}</p>
-  <div class="stage" id="stage">${on} + ? = ?</div></div>
-  <div class="card rows" style="--c:${col}">${c.rows.map(r=>`<div class="row"><span class="vw">${r.v}</span>
+  <div class="stage" id="stage">${on} + ? = ?</div></aside>
+  <div><div class="card rows" style="--c:${col}">${c.rows.map(r=>`<div class="row"><span class="vw">${r.v}</span>
    ${r.t.map((s,k)=>r.has[k]?`<button class="syl ${k?'sm':'base'} t${k}" data-a="syl" data-on="${on}" data-v="${r.v}" data-s="${s}" data-k="${k}">${s}</button>`:'').join('')}</div>`).join('')}</div>
-  <div class="card center"><b>Các dấu thanh:</b> ${TN.map((t,k)=>`<span class="syl sm t${k}" style="display:inline-block;margin:3px">${t}</span>`).join('')}</div>`;
+  <div class="card center"><b>Các dấu thanh:</b> ${TN.map((t,k)=>`<span class="syl sm t${k}" style="display:inline-block;margin:3px">${t}</span>`).join('')}</div></div></div>`;
 }
 function showSyl(el){
   const {on,v,s,k}=el.dataset;
@@ -95,36 +109,36 @@ function checkBuild(){
 function finish(ok){setTitle('Hoan hô!');confetti();
   app.innerHTML=`<div class="card center"><img src="img/scene1.webp" style="width:min(360px,90%);border-radius:24px"><h2>Hoan hô! Bé giỏi quá! 🎉</h2><p style="font-size:22px">Bé nhận được ⭐ ${ok}</p>
   <button class="big c2" style="margin:auto" data-a="build">Chơi tiếp</button></div>`;say('Hoan hô! Bé giỏi quá!',.9)}
-// ---- Nghe & chọn ----
+// ---- Nghe & chọn / Tìm chữ ----
 let L=null;
-function listen(n=0,ok=0){
-  setTitle('Nghe & chọn');
-  const A=all(),t=rnd(A);
-  const same=shuf(A.filter(x=>x.s!==t.s&&(x.on===t.on||x.v===t.v))).slice(0,3);
-  const opts=shuf([t,...same]);L={t,n,ok,opts};
-  app.innerHTML=`<div class="card center">${prog(n)}<p style="font-size:22px;margin:0">Bé nghe và chọn tiếng đúng nhé!</p>
-  <button class="speak" data-a="again2">🔊 Nghe</button>
-  <div class="opts" style="margin-top:18px">${opts.map(o=>`<button class="opt" data-a="ans" data-x="${o.s}">${o.s}</button>`).join('')}</div></div>`;
-  setTimeout(()=>say(t.s,.8),300);
+function listen(n=0,ok=0,mode='syl'){
+  setTitle(mode==='letter'?'Tìm chữ cái':'Nghe & chọn');let t,opts;
+  if(mode==='letter'){const A=[...X.letters,...X.digraphs];const c=rnd(A);t={key:c.l,say:c.n+'. '+c.w};opts=shuf([c,...shuf(A.filter(x=>x!==c)).slice(0,3)]).map(x=>({k:x.l,s:x.u+x.l}))}
+  else{const A=all(),c=rnd(A);t={key:c.s,say:c.s};opts=shuf([c,...shuf(A.filter(x=>x.s!==c.s&&(x.on===c.on||x.v===c.v))).slice(0,3)]).map(x=>({k:x.s,s:x.s}))}
+  L={t,n,ok,mode};
+  app.innerHTML=`<div class="card center">${prog(n)}<p style="font-size:22px;margin:0">${mode==='letter'?'Bé nghe và tìm chữ cái nhé!':'Bé nghe và chọn tiếng đúng nhé!'}</p>
+  <button class="speak" data-a="again2">🔊 Nghe</button><div class="opts" style="margin-top:18px">${opts.map(o=>`<button class="opt" data-a="ans" data-x="${o.k}">${o.s}</button>`).join('')}</div></div>`;
+  setTimeout(()=>say(t.say,.8),300);
 }
 function answer(el){
   const x=el.dataset.x;
-  if(x===L.t.s){el.classList.add('good');confetti();addStar();learn(x);say(x,.8);setTimeout(()=>L.n+1>=5?finish(L.ok+1):listen(L.n+1,L.ok+1),1500)}
+  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);say(x,.8);setTimeout(()=>L.n+1>=5?finish(L.ok+1):listen(L.n+1,L.ok+1,L.mode),1500)}
   else{el.classList.add('bad','shake');say('Thử lại nhé')}
 }
 // ---- Các vần ----
+const GR=[['Vần có âm cuối n, m','(n|m)$'],['Vần có âm cuối t, p','(t|p)$'],['Vần có âm cuối c, ch','(c|ch)$'],['Vần có âm cuối ng, nh','(ng|nh)$'],['Vần đôi và vần mở','[^a-z]$|[aeiouy]$']];
 function rhyme(r){
   setTitle('Các vần');r=r||D.rhymes[0].r;const R=D.rhymes.find(x=>x.r===r);
-  app.innerHTML=`<div class="chips">${D.rhymes.map(x=>`<button class="chip ${x.r===r?'on':''}" data-a="rh" data-r="${x.r}">${x.r}</button>`).join('')}</div>
-  <div class="card center"><div class="stage" style="min-height:80px;color:var(--v)">${r}</div><button class="speak" data-a="say" data-t="${r}">🔊 Đọc vần</button></div>
-  <div class="grid">${R.w.map((w,i)=>`<button class="tile" style="--c:${COL[i%7]}" data-a="say" data-t="${w}"><b style="font-size:30px">${w}</b></button>`).join('')}</div>`;
+  const grp=D.rhymes.reduce((m,x)=>{const k=/(ch|ng|nh)$/.test(x.r)?(/(ng|nh)$/.test(x.r)?3:2):/[nm]$/.test(x.r)?0:/[tp]$/.test(x.r)?1:/c$/.test(x.r)?2:4;(m[k]=m[k]||[]).push(x);return m},{});
+  app.innerHTML=`<div class="split"><aside class="card side" style="--c:var(--v)"><div class="bigL" style="color:var(--v)">${r}</div><button class="speak" data-a="say" data-t="${r}">🔊 Đọc vần</button><div class="grid" style="margin-top:12px">${R.w.map((w,i)=>`<button class="tile" style="--c:${COL[i%7]}" data-a="say" data-t="${w}"><b style="font-size:28px">${w}</b></button>`).join('')}</div></aside>
+  <div>${GR.map((g,k)=>grp[k]?`<h3>${g[0]}</h3><div class="chips" style="justify-content:flex-start">${grp[k].map(x=>`<button class="chip ${x.r===r?'on':''}" data-a="rh" data-r="${x.r}">${x.r}</button>`).join('')}</div>`:'').join('')}</div></div>`;
   say(r);
 }
 // ---- sự kiện ----
 const act={
   home,learn:learn_,lesson:e=>lesson(e.dataset.on),syl:showSyl,build:()=>build(),again:()=>say(G.t.s),
   po:e=>{G.pickO=e.dataset.x;say(G.pickO);drawBuild();checkBuild()},pv:e=>{G.pickV=e.dataset.x;say(G.pickV);drawBuild();checkBuild()},
-  listen:()=>listen(),again2:()=>say(L.t.s,.8),ans:answer,rhyme:()=>rhyme(),rh:e=>rhyme(e.dataset.r),say:e=>say(e.dataset.t,.75),
+  alpha:()=>alpha(),tab:e=>alpha(e.dataset.t),al:e=>alpha('l',+e.dataset.i),findl:()=>listen(0,0,'letter'),listen:()=>listen(),again2:()=>say(L.t.say,.8),ans:answer,rhyme:()=>rhyme(),rh:e=>rhyme(e.dataset.r),say:e=>say(e.dataset.t,.75),
   login:async()=>{try{await Sync.login(S,m=>{S=m;localStorage.setItem('vanState',JSON.stringify(S));stars();home()});toast('Đã đồng bộ ✔')}catch(e){toast('Không đăng nhập được')}},
   logout:async()=>{await Sync.logout();home()},
   reset:()=>{if(confirm('Xóa toàn bộ số sao và tiến độ?')){S={stars:0,learned:{}};save();home()}}

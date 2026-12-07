@@ -4,6 +4,8 @@
 Chạy trên điện thoại và máy tính, có thể "Thêm vào màn hình chính" và dùng offline.
 
 ## Tính năng
+- **Bảng chữ cái**: 29 chữ cái + 11 chữ ghép (kh, tr, gi, qu, nh, gh, ngh, ph, th, ng, ch) có hình và giọng đọc; bảng 10 nguyên âm × 6 dấu thanh; 6 dấu thanh với ví dụ.
+- **Tìm chữ cái**: nghe tên chữ rồi chọn đúng.
 - **Học vần**: chọn chữ cái (b, c, d, đ, g, h, k, l, m, n, r, s, t, v, x, ch, gi, ng, kh, th, tr, nh, ngh, ph, qu) → bảng ghép với nguyên âm và 5 dấu thanh, bấm để nghe đọc.
 - **Ghép vần**: nghe một tiếng rồi chọn phụ âm + nguyên âm đúng (5 câu/lượt).
 - **Nghe & chọn**: nghe và chọn tiếng đúng.
@@ -43,3 +45,4 @@ Hoặc dùng workflow `firebase-hosting.yml` (thêm secret `FIREBASE_SERVICE_ACC
 - Các trang vần dạng ảnh scan trong PDF (một số bảng từ ví dụ) chưa đưa vào dữ liệu chữ; có thể bổ sung vào `js/data.js`.
 - Nếu muốn giọng đọc chuẩn hơn, có thể thay hàm `say()` trong `js/app.js` bằng file âm thanh thu sẵn.
 - Khi sửa file, đổi `van-v1` trong `sw.js` để thiết bị cập nhật bản mới.
+- Danh sách từ trong mục **Các vần** được đọc từ các trang ảnh quét bằng OCR rồi lọc theo quy tắc chính tả, nên có thể còn vài từ chưa chuẩn; sửa trực tiếp trong `js/data.js`.
