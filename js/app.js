@@ -27,16 +27,24 @@ async function say(t,rate=.7){
   const my=++tok;if(cur)cur.pause();if('speechSynthesis' in window)speechSynthesis.cancel();
   const parts=Array.isArray(t)?t:[t];
   for(let i=0;i<parts.length;i++){const p=parts[i];if(my!==tok) return;if(i) await new Promise(r=>setTimeout(r,320));
-    const u=(await clip(p))||(ALT[p]?await clip(ALT[p]):null);if(my!==tok) return;if(u) await play(u);else await tts(p,rate)}
+    const u=(await clip(p))||(ALT[p]?await clip(ALT[p]):null);if(my!==tok) return;
+    dbg(`${u?'🔊':'⚠️'} “${p}” → ${AUDIO[nk(p)]||(ALT[p]&&AUDIO[nk(ALT[p])]?AUDIO[nk(ALT[p])]+' (dự phòng “'+ALT[p]+'”)':'KHÔNG CÓ FILE, dùng giọng máy')}`);
+    if(u) await play(u);else await tts(p,rate)}
 }
 // nếu chưa có file riêng thì dùng file gần nhất (ví dụ chưa tạo "i ngắn" thì đọc "i")
 const ALT={'i ngắn':'i'};
+// thêm ?debug vào địa chỉ trang để xem app đang phát file âm thanh nào
+const DEBUG=/[?&]debug/.test(location.search);
+function dbg(m){if(!DEBUG) return;let d=$('#dbg');if(!d){d=document.createElement('div');d.id='dbg';document.body.appendChild(d)}d.innerHTML+=m+'<br>';d.scrollTop=d.scrollHeight}
 const snd=on=>(X.sound&&X.sound[on])||on;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
 function confetti(){const e=['⭐','🎉','🌟','🎈','✨','🍭'];for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fly';s.textContent=rnd(e);s.style.left=Math.random()*95+'vw';s.style.top=60+Math.random()*30+'vh';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const all=()=>D.cons.flatMap(c=>c.rows.flatMap(r=>r.t.map((s,i)=>r.has[i]?{s,on:c.on,v:r.v,b:r.b,i}:null).filter(Boolean)));
 function setTitle(t){if($('#title').textContent!==t)$('#scroll').scrollTop=0;$('#title').textContent=t;$('#subbar').innerHTML=''}
 // ---- màn hình ----
+const pic=x=>x.p?`<img class="lp" src="img/chucai/${x.p}.webp" alt="${x.w}">`:`<span class="emoji">${x.e}</span>`;
+const colOf=(x,k)=>x.c||COL[k%7];
+const wsay=x=>x.w.split(' / ');
 const pairHTML=x=>x.u.length>1?x.l:`${x.u}<span class="gap"></span>${x.l}`;
 function home(){
   setTitle('Bé Tập Đánh Vần');const n=Object.keys(S.learned).length;
@@ -54,9 +62,9 @@ function alpha(tab='l',i){
   const tabs=[['l','Chữ cái'],['v','Nguyên âm'],['t','Dấu thanh']].map(t=>`<button class="chip ${t[0]===tab?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('');
   let body='';
   if(tab==='l'){
-    const g=(arr,o)=>arr.map((x,k)=>`<button class="tile ltr ${o+k===AI?'sel':''}" style="--c:${COL[(o+k)%7]}" data-a="al" data-i="${o+k}"><b>${pairHTML(x)}</b><span style="font-size:26px">${x.e}</span></button>`).join('');
-    body=`<div class="split"><aside class="card center side" style="--c:${COL[AI%7]}"><div class="bigL">${s.u} ${s.l}</div><div class="emo pop">${s.e}</div><div class="wd">${s.w}</div><div class="mini">Đọc là: “${s.n}”</div><button class="speak" data-a="al" data-i="${AI}">🔊 Nghe</button></aside>
-    <div><h3>29 chữ cái</h3><div class="grid">${g(X.letters,0)}</div><h3>Các chữ ghép</h3><div class="grid">${g(X.digraphs,29)}</div></div></div>`;
+    const g=(arr,o)=>arr.map((x,k)=>`<button class="tile ltr ${o+k===AI?'sel':''}" style="--c:${colOf(x,o+k)}" data-a="al" data-i="${o+k}"><b>${pairHTML(x)}</b>${x.p?pic(x):`<span style="font-size:26px">${x.e}</span>`}</button>`).join('');
+    body=`<div class="split"><aside class="card center side" style="--c:${colOf(s,AI)}"><div class="bigL">${s.u} ${s.l}</div><div class="emo pop">${pic(s)}</div><div class="wd">${s.w}</div><div class="mini">Đọc là: “${s.n}”</div><button class="speak" data-a="al" data-i="${AI}">🔊 Nghe</button></aside>
+    <div><h3>29 chữ cái</h3><div class="grid lt">${g(X.letters,0)}</div><h3>Các chữ ghép</h3><div class="grid">${g(X.digraphs,29)}</div></div></div>`;
   }else if(tab==='v'){
     body=`<div class="card"><h3 class="center">10 nguyên âm có dấu thanh</h3><div class="scrollx"><table class="vt"><tr><th></th>${X.tones.map(t=>`<th>${t.n}</th>`).join('')}</tr>
     ${X.v10.map((v,c)=>`<tr><th>${v}</th>${X.vt.map((r,k)=>`<td><button class="syl sm t${k}" data-a="say" data-t="${r[c]}">${r[c]}</button></td>`).join('')}</tr>`).join('')}</table></div></div>`;
@@ -64,7 +72,7 @@ function alpha(tab='l',i){
     body=`<div class="grid tg">${X.tones.map((t,k)=>`<button class="card tone t${k}b" data-a="say" data-t="${t.ex}"><div class="ts">${t.s}</div><b>${t.n}</b><div class="te">${t.ex}</div><small>${t.h}</small></button>`).join('')}</div>`;
   }
   $('#subbar').innerHTML=`<div class="chips" style="margin:0">${tabs}</div>`;app.innerHTML=body;
-  if(i!=null&&tab==='l') say([s.n,s.w],.7);
+  if(i!=null&&tab==='l') say([s.n,...wsay(s)],.7);
 }
 function learn_(){
   setTitle('Chọn chữ cái');
@@ -129,7 +137,7 @@ function finish(ok){setTitle('Hoan hô!');confetti();
 let L=null;
 function listen(n=0,ok=0,mode='syl'){
   setTitle(mode==='letter'?'Tìm chữ cái':'Nghe & chọn');let t,opts;
-  if(mode==='letter'){const A=[...X.letters,...X.digraphs];const c=rnd(A);t={key:c.l,say:[c.n,c.w],item:c};opts=shuf([c,...shuf(A.filter(x=>x!==c)).slice(0,3)]).map(x=>({k:x.l,s:pairHTML(x)}))}
+  if(mode==='letter'){const A=[...X.letters,...X.digraphs];const c=rnd(A);t={key:c.l,say:[c.n,...wsay(c)],item:c};opts=shuf([c,...shuf(A.filter(x=>x!==c)).slice(0,3)]).map(x=>({k:x.l,s:pairHTML(x)}))}
   else{const A=all(),c=rnd(A);t={key:c.s,say:c.s};opts=shuf([c,...shuf(A.filter(x=>x.s!==c.s&&(x.on===c.on||x.v===c.v))).slice(0,3)]).map(x=>({k:x.s,s:x.s}))}
   L={t,n,ok,mode};
   app.innerHTML=`<div class="card center">${prog(n)}<p style="font-size:22px;margin:0">${mode==='letter'?'Bé nghe và tìm chữ cái nhé!':'Bé nghe và chọn tiếng đúng nhé!'}</p>
@@ -138,7 +146,7 @@ function listen(n=0,ok=0,mode='syl'){
 }
 function answer(el){
   if(L.locked) return;const x=el.dataset.x;
-  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);const q=L;q.locked=true;if(q.t.item){const c=q.t.item;app.querySelector('.opts').innerHTML=`<div class="reveal pop"><span class="rl">${pairHTML(c)}</span><span class="re">${c.e}</span><span class="rw">${c.w}</span></div>`}afterSpeech(q.t.say,()=>L===q&&['Nghe & chọn','Tìm chữ cái'].includes($('#title').textContent),()=>q.n+1>=5?finish(q.ok+1):listen(q.n+1,q.ok+1,q.mode))}
+  if(x===L.t.key){el.classList.add('good');confetti();addStar();learn(x);const q=L;q.locked=true;if(q.t.item){const c=q.t.item;app.querySelector('.opts').innerHTML=`<div class="reveal pop"><span class="rl">${pairHTML(c)}</span><span class="re">${pic(c)}</span><span class="rw">${c.w}</span></div>`}afterSpeech(q.t.say,()=>L===q&&['Nghe & chọn','Tìm chữ cái'].includes($('#title').textContent),()=>q.n+1>=5?finish(q.ok+1):listen(q.n+1,q.ok+1,q.mode))}
   else{el.classList.add('bad','shake');say('Thử lại nhé')}
 }
 // ---- Các vần ----

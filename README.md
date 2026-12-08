@@ -1,4 +1,6 @@
-# Bé Tập Đánh Vần
+# Bé Tập Đánh Vần — Phiên bản 2.1
+
+> Phiên bản 2.1: bảng 29 chữ cái dùng hình minh họa mới (`img/chucai/`) và từ ví dụ theo bộ thẻ chữ cái. đã xóa toàn bộ âm thanh cũ (thư mục `audio/` chỉ còn `index.json` rỗng) và dọn các file không dùng. Khi chưa có file mp3, ứng dụng dùng giọng đọc của thiết bị. Tạo lại âm thanh theo mục "Âm thanh AI" bên dưới.
 
 Ứng dụng web (PWA) giúp trẻ 5 tuổi tập ghép vần tiếng Việt, dựa trên tài liệu "Ghép vần Tiếng Việt – Học cùng con".
 Chạy trên điện thoại và máy tính, có thể "Thêm vào màn hình chính" và dùng offline.

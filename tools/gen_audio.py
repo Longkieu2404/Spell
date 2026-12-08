@@ -34,7 +34,7 @@ def phrases():
                 if r['has'][i]: P.add(s)
             P.add(r['v'])
     P.update(sound.values())
-    for l in X['letters'] + X['digraphs']: P.update([l['n'], l['w']])
+    for l in X['letters'] + X['digraphs']: P.add(l['n']); P.update(x.strip() for x in l['w'].split(' / '))
     P.update(X['v10']); P.update(['ă', 'â'])
     for row in X['vt']: P.update(row)
     for t in X['tones']: P.update([t['n'], t['ex']])
